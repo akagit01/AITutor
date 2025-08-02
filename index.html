@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Learning Assistant</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Use inline styles for critical CSS to ensure it loads -->
+    <style>
+        /* Critical CSS for page layout */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+        }
+        
+        .container {
+            display: flex;
+            flex: 1;
+            gap: 1rem;
+            padding: 1rem;
+            max-height: calc(100vh - 80px);
+        }
+        
+        .left-panel, .right-panel {
+            flex: 1;
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .code-editor {
+            width: 100%;
+            height: 300px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            resize: vertical;
+        }
+        
+        .output {
+            margin-top: 1rem;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .chat-area {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            margin-bottom: 1rem;
+            overflow-y: auto;
+            background-color: #fafafa;
+        }
+        
+        .message {
+            margin-bottom: 10px;
+            padding: 8px;
+            border-radius: 4px;
+        }
+        
+        .user-message {
+            background-color: #e3f2fd;
+            text-align: right;
+        }
+        
+        .ai-message {
+            background-color: #f1f8e9;
+            text-align: left;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .btn:hover {
+            opacity: 0.8;
+        }
+        
+        .loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            display: none;
+        }
+        
+        .api-config {
+            background-color: #fff3cd;
+            padding: 10px;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .api-input {
+            width: 300px;
+            padding: 5px;
+            margin: 0 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        /* Banana Avatar Styles */
+        .avatar-3d {
+            height: 220px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+        }
+
+        .avatar-character {
+            position: relative;
+            transform: scale(1);
+            transition: transform 0.3s ease;
+            width: 140px;
+            height: 160px;
+            background-image: url('data:image/png;base64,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pTsY/f93/XO3/tpfP79F++/y8e/T///U/xvh//bfz98/rjzb1z+T7+/p/N/cv6vT5P6/+73fk3yt8j/lvPv6ucV/i/7M2/P372t9vm3if+Z3ydNz79i/gn3f8P73y/J39nv+X3+vd95/E3z3+LvX/v+c+zf5vz3tf+9Vv5+6vzt/n3j+O/0+e8n5991x/+Tx/+6+ds+P+H+N3z/l5+/u/d7r7v/tf3nx3/b+qPz7/fL3+L8e5/yb9v/Vf7fev9d8/zvS/K3OL8V9+82fzb3v9Nn3s4/v5W/u/fbz79fNn9nf7e//e/d/37J/2/0fVz//pPl77f+73r59033f/l59IH+r+qZr/33Vv5Mv1/3/OU/3ez5b3L9ue3f/Pr3V7n/u9q/r5d/O+eev5u/Y/7T7Of13193/nt/l2e/o/P3yz5fOb+N8nfx8/J9bJ7fqO67eL/SfVy+fu//jvP3FfO3vt9N9vl7z7+3zd8u/93m/Zqf5b+p7P/Xfaf3w8rj3+O//+/N3z7/ftHz1+L9X3D+XZ5/f/M90K6/dfdn9LbP2+9/f6/zX3n9ydj8f7v7v5ry77fav8PH33T/nzf+K+5/d7v7/o6e/675/mPzdze++0b7b9a/W8/fdfzb/P3yvSr6JsL8fU7+1l+/cWb+k49f8vz7B4///7Lzb/Lz+ufvzc9PO/9uf7n1Z5rOX3nj5HN5/K37fE7+K/v6w/t3s8+/bf7e/N43sI9r5e/rj3+5/3L/nf7f3v9m8fe14p/L/Wd8/j/Mv5vy7+73kI6/1/pYdZrx32eO/7bPT5m/5fsPu4/fPv99v/H3jed/tv/b47/3yN/u/nfZPjfcfydl/5ez/9X1x3/t/Fv+3fT9Ly7+Hf98a/++8f1fyPyNbfzJ+X83/379fOz4z+7x93X+7w74/3+m/evev4/n/M9A5d+hfez3/1vHPwf/v7L/h9n/Y/r8qOM/x+e/2fzRnH+7f/uV5t/X/7/9M9/2+T3n+Hc7f3T/0/v8u/Z7Vt5/xjB/x/g3zf/K+beP/0aft7n/u+v/m/+d59/vvP+U7/+P9++b/t+T7P+Wzx+78//L/v/R/fcu+fvN/m6z/3U7f5+t/6b6/3KfP7X/nt79+8L59y/cv7/D/X8x/24VJ/r/Kp5/33L/vkn/TfP3P8v5b/v8+9v88u6c/76H/e+N/67u/+afL83f2u+q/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');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        .avatar-character.talking {
+            animation: bounce 0.5s ease-in-out infinite alternate;
+        }
+
+        .avatar-character.listening {
+            animation: pulse 2s infinite;
+        }
+
+        .avatar-status {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,255,255,0.9);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #2d3436;
+            white-space: nowrap;
+            max-width: 150px;
+            text-align: center;
+        }
+
+        /* Avatar Animations */
+        @keyframes bounce {
+            0% { transform: translateY(0px) scale(1); }
+            100% { transform: translateY(-10px) scale(1.05); }
+        }
+
+        @keyframes talk {
+            0% { height: 10px; border-radius: 0 0 20px 20px; }
+            100% { height: 5px; border-radius: 20px; }
+        }
+
+        @keyframes blink {
+            0%, 90%, 100% { height: 12px; }
+            95% { height: 2px; }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(102, 126, 234, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(102, 126, 234, 0); }
+        }
+
+        .avatar-character.listening {
+            animation: pulse 2s infinite;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            .avatar-3d {
+                height: 150px;
+            }
+            .avatar-head {
+                width: 60px;
+                height: 60px;
+            }
+            .avatar-body {
+                width: 45px;
+                height: 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading indicator -->
+    <div id="loading" class="loading">
+        <div>Loading Python environment...</div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>🐍 Python Learning Assistant</h1>
+    </div>
+
+    <!-- API Configuration -->
+    <div class="api-config">
+        <label>Hugging Face API Token:</label>
+        <input type="password" id="apiToken" class="api-input" placeholder="Enter your HF token">
+        <button onclick="saveToken()" class="btn btn-primary">Save</button>
+        <small style="margin-left: 10px; color: #666;">Required for AI tutoring</small>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Left Panel - Code Editor -->
+        <div class="left-panel">
+            <h3>Python Code Editor</h3>
+            <textarea id="codeEditor" class="code-editor" placeholder="# Welcome to Python Learning Assistant!
+# Write your Python code here and click 'Run Code'
+
+print('Hello, Python learner!')
+
+# Example: Basic variables
+name = 'Student'
+age = 25
+print(f'Hello {name}, you are {age} years old!')
+
+# Try writing your own code below:">
+# Welcome to Python Learning Assistant!
+# Write your Python code here and click 'Run Code'
+
+print('Hello, Python learner!')
+
+# Example: Basic variables
+name = 'Student'
+age = 25
+print(f'Hello {name}, you are {age} years old!')
+
+# Try writing your own code below:</textarea>
+            
+            <div style="margin-top: 10px;">
+                <button onclick="runCode()" class="btn btn-success">▶️ Run Code</button>
+                <button onclick="clearCode()" class="btn" style="margin-left: 10px;">🗑️ Clear</button>
+                <button onclick="reviewCode()" class="btn btn-primary" style="margin-left: 10px;">👁️ Review Code</button>
+            </div>
+            
+            <div class="output" id="output">Output will appear here...</div>
+        </div>
+
+        <!-- Right Panel - AI Chat -->
+        <div class="right-panel">
+            <h3>AI Python Tutor</h3>
+            
+            <!-- Custom Audio Upload -->
+            <div style="margin-bottom: 10px; font-size: 12px;">
+                <label for="audioInput" style="color: #666;">Upload custom audio files (optional):</label>
+                <input type="file" id="audioInput" accept="audio/*" multiple onchange="loadCustomAudio()" style="font-size: 11px; margin-top: 5px;">
+                <small style="display: block; color: #888; margin-top: 2px;">Upload MP3 files named: welcome.mp3, praise.mp3, chapter.mp3, quiz.mp3</small>
+            </div>
+            
+            <!-- Banana Avatar Container -->
+            <div id="avatar-container" class="avatar-3d">
+                <div id="avatar" class="avatar-character">
+                    <img src="./attached_assets/image_1754160490032.png" alt="Banana Tutor" style="width: 100%; height: 100%; object-fit: contain; border-radius: 10px;">
+                </div>
+                <div class="avatar-status" id="avatarStatus">Ready to teach!</div>
+            </div>
+            
+            <div class="chat-area" id="chatArea">
+                <div class="message ai-message">
+                    <strong>🍌 Banana Tutor:</strong> Loading up Python lessons... I'll introduce myself and start teaching in just a moment!
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <input type="text" id="chatInput" class="chat-input" placeholder="Ask about Python concepts, syntax, or request code review..." onkeypress="if(event.key==='Enter') sendMessage()">
+                <button onclick="sendMessage()" class="btn btn-primary">Send</button>
+            </div>
+            
+            <div style="margin-top: 10px;">
+                <div style="display: flex; gap: 5px; margin-bottom: 5px; flex-wrap: wrap;">
+                    <button onclick="quickCommand('next')" class="btn btn-primary" style="font-size: 11px;">Next</button>
+                    <button onclick="quickCommand('quiz')" class="btn btn-primary" style="font-size: 11px;">Quiz</button>
+                    <button onclick="quickCommand('done')" class="btn btn-success" style="font-size: 11px;">Done</button>
+                    <button onclick="quickCommand('progress')" class="btn" style="font-size: 11px;">Progress</button>
+                    <button onclick="quickCommand('help')" class="btn" style="font-size: 11px;">Help</button>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <button onclick="clearChat()" class="btn" style="font-size: 12px;">Clear Chat</button>
+                    </div>
+                    <div>
+                        <button onclick="speakLast()" class="btn" style="font-size: 12px;">🔊 Repeat</button>
+                        <button onclick="stopSpeaking()" class="btn" style="margin-left: 5px; font-size: 12px;">🔇 Stop</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load Pyodide -->
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
+    
+    <script>
+        // Global variables
+        let pyodide = null;
+        let apiToken = '';
+        let lastAiResponse = '';
+        let isInitialized = false;
+        
+        // Learning curriculum state
+        let currentChapter = 0;
+        let studentProgress = {
+            completedChapters: [],
+            currentScore: 0,
+            answers: []
+        };
+        
+        // Python curriculum
+        const pythonCurriculum = [
+            {
+                title: "Introduction to Python",
+                content: "Welcome to Python! Let's start with the basics - what Python is, why it's popular, and how to write your first program.",
+                concepts: ["Python syntax", "print() function", "comments"],
+                exercise: "Write a program that prints 'Hello, World!' and add a comment explaining what it does.",
+                quiz: {
+                    question: "What function do we use to display text in Python?",
+                    options: ["display()", "print()", "show()", "output()"],
+                    correct: 1
+                }
+            },
+            {
+                title: "Variables and Data Types",
+                content: "Variables store data that we can use later. Python has different types of data like numbers, text, and true/false values.",
+                concepts: ["Variables", "Strings", "Integers", "Floats", "Booleans"],
+                exercise: "Create variables for your name, age, and whether you like programming. Print them all.",
+                quiz: {
+                    question: "Which data type is used for whole numbers in Python?",
+                    options: ["float", "string", "integer", "boolean"],
+                    correct: 2
+                }
+            },
+            {
+                title: "Input and Output",
+                content: "Programs become interactive when they can get input from users and provide meaningful output.",
+                concepts: ["input() function", "type conversion", "string formatting"],
+                exercise: "Create a program that asks for the user's name and age, then tells them how old they'll be in 10 years.",
+                quiz: {
+                    question: "What does the input() function always return?",
+                    options: ["An integer", "A float", "A string", "A boolean"],
+                    correct: 2
+                }
+            },
+            {
+                title: "Conditional Statements",
+                content: "Make your programs smart! Use if, elif, and else to make decisions based on different conditions.",
+                concepts: ["if statements", "elif", "else", "comparison operators", "logical operators"],
+                exercise: "Write a program that checks if a number is positive, negative, or zero.",
+                quiz: {
+                    question: "Which operator checks if two values are equal?",
+                    options: ["=", "==", "!=", "==="],
+                    correct: 1
+                }
+            },
+            {
+                title: "Loops",
+                content: "Automate repetitive tasks with loops! Learn for loops and while loops to make your code more efficient.",
+                concepts: ["for loops", "while loops", "range()", "break", "continue"],
+                exercise: "Create a program that prints the multiplication table for any number using a loop.",
+                quiz: {
+                    question: "What does range(5) generate?",
+                    options: ["1, 2, 3, 4, 5", "0, 1, 2, 3, 4", "1, 2, 3, 4", "0, 1, 2, 3, 4, 5"],
+                    correct: 1
+                }
+            }
+        ];
+        
+        // Load saved progress
+        function loadProgress() {
+            const saved = localStorage.getItem('python_progress');
+            if (saved) {
+                studentProgress = JSON.parse(saved);
+                currentChapter = studentProgress.completedChapters.length;
+            }
+        }
+        
+        // Save progress
+        function saveProgress() {
+            localStorage.setItem('python_progress', JSON.stringify(studentProgress));
+        }
+
+        // Initialize application
+        window.addEventListener('load', async () => {
+            console.log('Application starting...');
+            loadSavedToken();
+            loadProgress();
+            await initializePyodide();
+            isInitialized = true;
+            console.log('Application ready!');
+            
+            // Avatar introduction
+            setTimeout(() => {
+                startTeaching();
+            }, 1000);
+        });
+        
+        // Start the teaching process
+        function startTeaching() {
+            const intro = `Hey there! I'm Banana, your cool Python programming tutor! 🍌 I'm here to teach you Python step by step through ${pythonCurriculum.length} exciting chapters. 
+
+I'll explain concepts, give you exercises to practice, test your knowledge with quizzes, and help you build awesome projects! 
+
+${currentChapter === 0 ? "Let's start with Chapter 1!" : `We'll continue from Chapter ${currentChapter + 1} where you left off.`}
+
+Ready to become a Python master? Let's dive in!`;
+            
+            addMessage(intro, 'ai');
+            speakText(intro);
+            
+            // Start first chapter after intro
+            setTimeout(() => {
+                startChapter(currentChapter);
+            }, 8000);
+        }
+        
+        // Start a specific chapter
+        function startChapter(chapterIndex) {
+            if (chapterIndex >= pythonCurriculum.length) {
+                const completion = "Congratulations! You've completed all chapters! You're now ready to build amazing Python projects. Want to review any chapter or work on a final project?";
+                addMessage(completion, 'ai');
+                speakText(completion);
+                return;
+            }
+            
+            const chapter = pythonCurriculum[chapterIndex];
+            updateAvatarStatus(`Teaching Chapter ${chapterIndex + 1}`);
+            
+            const chapterIntro = `📚 Chapter ${chapterIndex + 1}: ${chapter.title}
+
+${chapter.content}
+
+Key concepts we'll cover:
+${chapter.concepts.map(concept => `• ${concept}`).join('\n')}
+
+Let me explain each concept with examples. Are you ready to start learning?`;
+
+            addMessage(chapterIntro, 'ai');
+            speakText(chapterIntro);
+        }
+        
+        // Give exercise to student
+        function giveExercise(chapterIndex) {
+            const chapter = pythonCurriculum[chapterIndex];
+            const exerciseMsg = `🛠️ Practice Exercise:
+
+${chapter.exercise}
+
+Try writing this code in the editor on the left, then click "Run Code" to test it. When you're done, type "done" and I'll review your work!`;
+
+            addMessage(exerciseMsg, 'ai');
+            speakText(exerciseMsg);
+            updateAvatarStatus('Waiting for exercise...');
+        }
+        
+        // Give quiz to student
+        function giveQuiz(chapterIndex) {
+            const chapter = pythonCurriculum[chapterIndex];
+            const quiz = chapter.quiz;
+            
+            const quizMsg = `🧠 Quick Quiz Time!
+
+${quiz.question}
+
+A) ${quiz.options[0]}
+B) ${quiz.options[1]} 
+C) ${quiz.options[2]}
+D) ${quiz.options[3]}
+
+Type A, B, C, or D to answer!`;
+
+            addMessage(quizMsg, 'ai');
+            speakText(quizMsg);
+            updateAvatarStatus('Quiz time!');
+        }
+        
+        // Check quiz answer
+        function checkQuizAnswer(answer, chapterIndex) {
+            const chapter = pythonCurriculum[chapterIndex];
+            const correct = ['A', 'B', 'C', 'D'][chapter.quiz.correct];
+            
+            if (answer.toUpperCase() === correct) {
+                studentProgress.currentScore += 10;
+                const successMsg = `🎉 Excellent! That's correct! You earned 10 points. 
+
+The answer is ${correct}: ${chapter.quiz.options[chapter.quiz.correct]}
+
+You're doing great! Ready for the next chapter?`;
+                
+                addMessage(successMsg, 'ai');
+                speakText(successMsg);
+                
+                // Mark chapter as completed
+                if (!studentProgress.completedChapters.includes(chapterIndex)) {
+                    studentProgress.completedChapters.push(chapterIndex);
+                    currentChapter = Math.max(currentChapter, chapterIndex + 1);
+                    saveProgress();
+                }
+                
+                // Move to next chapter
+                setTimeout(() => {
+                    startChapter(currentChapter);
+                }, 5000);
+                
+            } else {
+                const tryAgainMsg = `🤔 Not quite right. The correct answer is ${correct}: ${chapter.quiz.options[chapter.quiz.correct]}
+
+Let me explain why: ${chapter.content}
+
+Don't worry, learning takes practice! Let's try the exercise instead to reinforce this concept.`;
+                
+                addMessage(tryAgainMsg, 'ai');
+                speakText(tryAgainMsg);
+                
+                setTimeout(() => {
+                    giveExercise(chapterIndex);
+                }, 6000);
+            }
+        }
+
+        // Initialize Pyodide
+        async function initializePyodide() {
+            const loading = document.getElementById('loading');
+            loading.style.display = 'block';
+            
+            try {
+                console.log('Loading Pyodide...');
+                pyodide = await loadPyodide({
+                    indexURL: "https://cdn.jsdelivr.net/pyodide/v0.24.1/full/"
+                });
+                
+                // Load packages in background
+                setTimeout(async () => {
+                    try {
+                        await pyodide.loadPackage(['numpy', 'matplotlib']);
+                        console.log('Additional packages loaded');
+                    } catch (err) {
+                        console.warn('Could not load packages:', err);
+                    }
+                }, 2000);
+                
+                console.log('Pyodide ready!');
+            } catch (error) {
+                console.error('Pyodide failed:', error);
+                showError('Python environment failed to load. Chat features still available.');
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        // Run Python code
+        async function runCode() {
+            if (!pyodide) {
+                showError('Python environment not ready. Please wait...');
+                return;
+            }
+
+            const code = document.getElementById('codeEditor').value.trim();
+            if (!code) {
+                showError('Please enter some Python code to run.');
+                return;
+            }
+
+            const output = document.getElementById('output');
+            output.textContent = 'Running...';
+
+            try {
+                // Capture stdout
+                pyodide.runPython(`
+import sys
+from io import StringIO
+sys.stdout = StringIO()
+sys.stderr = StringIO()
+                `);
+
+                // Execute user code
+                pyodide.runPython(code);
+
+                // Get output
+                const stdout = pyodide.runPython('sys.stdout.getvalue()');
+                const stderr = pyodide.runPython('sys.stderr.getvalue()');
+
+                // Reset stdout/stderr
+                pyodide.runPython(`
+sys.stdout = sys.__stdout__
+sys.stderr = sys.__stderr__
+                `);
+
+                if (stdout) {
+                    output.textContent = stdout;
+                    output.style.color = '#28a745';
+                } else {
+                    output.textContent = 'Code executed successfully (no output)';
+                    output.style.color = '#28a745';
+                }
+
+                if (stderr) {
+                    output.textContent = stderr;
+                    output.style.color = '#dc3545';
+                }
+
+            } catch (error) {
+                output.textContent = `Error: ${error.message}`;
+                output.style.color = '#dc3545';
+            }
+        }
+
+        // Clear code editor
+        function clearCode() {
+            document.getElementById('codeEditor').value = '# Write your Python code here\n\n';
+            document.getElementById('output').textContent = 'Output will appear here...';
+            document.getElementById('output').style.color = '#666';
+        }
+
+        // Review code with AI
+        function reviewCode() {
+            const code = document.getElementById('codeEditor').value.trim();
+            if (!code) {
+                showError('Please write some Python code first.');
+                return;
+            }
+
+            const reviewRequest = `Please review this Python code and provide feedback:\n\n${code}`;
+            document.getElementById('chatInput').value = reviewRequest;
+            sendMessage();
+        }
+
+        // Send chat message
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, 'user');
+            input.value = '';
+
+            // Handle special student responses
+            if (handleStudentResponse(message)) {
+                return;
+            }
+
+            // For general questions, use AI if token is available
+            if (!apiToken) {
+                const noTokenMsg = "I'd love to answer your question, but I need your Hugging Face API token for advanced responses. For now, let's continue with our structured lessons! Type 'next' to continue or 'quiz' for a quiz.";
+                addMessage(noTokenMsg, 'ai');
+                speakText(noTokenMsg);
+                return;
+            }
+
+            // Get AI response for general questions
+            await getAiResponse(message);
+        }
+        
+        // Handle specific student responses
+        function handleStudentResponse(message) {
+            const msg = message.toLowerCase().trim();
+            
+            // Quiz answers
+            if (['a', 'b', 'c', 'd'].includes(msg)) {
+                checkQuizAnswer(msg, currentChapter);
+                return true;
+            }
+            
+            // Exercise completion
+            if (msg === 'done' || msg === 'finished') {
+                const code = document.getElementById('codeEditor').value.trim();
+                if (code) {
+                    reviewStudentCode(code, currentChapter);
+                } else {
+                    const noCodeMsg = "I don't see any code in the editor. Please write your solution first, then type 'done' when you're ready for me to review it!";
+                    addMessage(noCodeMsg, 'ai');
+                    speakText(noCodeMsg);
+                }
+                return true;
+            }
+            
+            // Navigation commands
+            if (msg === 'next' || msg === 'continue') {
+                giveExercise(currentChapter);
+                return true;
+            }
+            
+            if (msg === 'quiz' || msg === 'test') {
+                giveQuiz(currentChapter);
+                return true;
+            }
+            
+            if (msg.startsWith('chapter ')) {
+                const chapterNum = parseInt(msg.replace('chapter ', '')) - 1;
+                if (chapterNum >= 0 && chapterNum < pythonCurriculum.length) {
+                    currentChapter = chapterNum;
+                    startChapter(chapterNum);
+                } else {
+                    const invalidMsg = `We only have ${pythonCurriculum.length} chapters. Please choose a number between 1 and ${pythonCurriculum.length}.`;
+                    addMessage(invalidMsg, 'ai');
+                    speakText(invalidMsg);
+                }
+                return true;
+            }
+            
+            if (msg === 'progress' || msg === 'score') {
+                showProgress();
+                return true;
+            }
+            
+            if (msg === 'help' || msg === 'commands') {
+                showHelp();
+                return true;
+            }
+            
+            return false;
+        }
+        
+        // Review student's code
+        function reviewStudentCode(code, chapterIndex) {
+            const chapter = pythonCurriculum[chapterIndex];
+            
+            // Simple code review based on chapter requirements
+            let feedback = "Great work on completing the exercise! ";
+            let hasCorrectConcepts = true;
+            
+            // Basic checks based on chapter
+            switch(chapterIndex) {
+                case 0: // Introduction
+                    if (code.includes('print(') && code.includes('Hello')) {
+                        feedback += "Perfect! You used the print() function correctly. ";
+                    } else {
+                        feedback += "Try using the print() function to display 'Hello, World!'. ";
+                        hasCorrectConcepts = false;
+                    }
+                    break;
+                case 1: // Variables
+                    if (code.includes('=') && (code.includes('name') || code.includes('age'))) {
+                        feedback += "Excellent! You created variables correctly. ";
+                    } else {
+                        feedback += "Make sure to create variables using the = operator. ";
+                        hasCorrectConcepts = false;
+                    }
+                    break;
+                default:
+                    feedback += "Your solution looks good! ";
+            }
+            
+            if (hasCorrectConcepts) {
+                feedback += "Now let's test your understanding with a quick quiz!";
+                addMessage(feedback, 'ai');
+                speakText(feedback);
+                
+                setTimeout(() => {
+                    giveQuiz(chapterIndex);
+                }, 3000);
+            } else {
+                feedback += "Try reviewing the concepts and give it another attempt. You've got this!";
+                addMessage(feedback, 'ai');
+                speakText(feedback);
+            }
+        }
+        
+        // Show student progress
+        function showProgress() {
+            const progressMsg = `📊 Your Progress Report:
+
+Chapters Completed: ${studentProgress.completedChapters.length}/${pythonCurriculum.length}
+Current Score: ${studentProgress.currentScore} points
+Current Chapter: ${currentChapter + 1}
+
+${studentProgress.completedChapters.length === pythonCurriculum.length ? 
+    "🎉 Congratulations! You've completed all chapters!" : 
+    `Keep going! You're ${Math.round((studentProgress.completedChapters.length / pythonCurriculum.length) * 100)}% done.`}`;
+
+            addMessage(progressMsg, 'ai');
+            speakText(progressMsg);
+        }
+        
+        // Show available commands
+        function showHelp() {
+            const helpMsg = `🤖 Banana's Teaching Commands:
+
+• Type 'next' - Continue to exercise
+• Type 'quiz' - Take chapter quiz  
+• Type 'done' - Submit your exercise
+• Type 'chapter X' - Jump to chapter X
+• Type 'progress' - See your progress
+• Type 'help' - Show this menu
+
+For quiz questions, just type A, B, C, or D!
+
+Ready to continue learning? 🍌`;
+
+            addMessage(helpMsg, 'ai');
+            speakText(helpMsg);
+        }
+
+        // Get AI response from Hugging Face
+        async function getAiResponse(userMessage) {
+            const loading = document.getElementById('loading');
+            loading.style.display = 'block';
+            
+            // Avatar shows thinking state
+            updateAvatarStatus('Thinking...');
+            startAvatarListening();
+
+            try {
+                const systemPrompt = `You are a strict but helpful Python programming tutor. Explain concepts clearly, provide detailed feedback, encourage best practices, and use examples. Be patient but maintain high standards.`;
+
+                const response = await fetch('https://api-inference.huggingface.co/models/mistralai/Mistral-7B-Instruct-v0.1', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiToken}`,
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        inputs: `<s>[INST] ${systemPrompt}\n\nStudent Question: ${userMessage} [/INST]`,
+                        parameters: {
+                            max_new_tokens: 500,
+                            temperature: 0.7,
+                            do_sample: true,
+                            return_full_text: false
+                        }
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API request failed: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                let aiResponse = '';
+                if (Array.isArray(data) && data[0]?.generated_text) {
+                    aiResponse = data[0].generated_text.trim();
+                } else if (data.generated_text) {
+                    aiResponse = data.generated_text.trim();
+                } else {
+                    throw new Error('Unexpected response format');
+                }
+
+                // Store for TTS
+                lastAiResponse = aiResponse;
+
+                // Add AI response
+                addMessage(aiResponse, 'ai');
+
+                // Avatar always speaks the response (since user wants talking character)
+                stopAvatarListening();
+                speakText(aiResponse);
+
+            } catch (error) {
+                console.error('AI Error:', error);
+                const errorMsg = `Sorry, I'm having trouble connecting. Error: ${error.message}. Please check your API token.`;
+                addMessage(errorMsg, 'ai');
+                stopAvatarListening();
+                updateAvatarStatus('Connection error');
+                
+                // Still speak the error message
+                speakText(errorMsg);
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        // Add message to chat
+        function addMessage(content, type) {
+            const chatArea = document.getElementById('chatArea');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}-message`;
+            
+            const icon = type === 'user' ? '👤' : '🤖';
+            const sender = type === 'user' ? 'You' : 'AI Tutor';
+            
+            messageDiv.innerHTML = `<strong>${icon} ${sender}:</strong> ${content.replace(/\n/g, '<br>')}`;
+            
+            chatArea.appendChild(messageDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        // Clear chat
+        function clearChat() {
+            const chatArea = document.getElementById('chatArea');
+            chatArea.innerHTML = `
+                <div class="message ai-message">
+                    <strong>🤖 AI Tutor:</strong> Chat cleared! Ready to help you learn Python!
+                </div>
+            `;
+        }
+
+        // Avatar control functions
+        function updateAvatarStatus(message) {
+            document.getElementById('avatarStatus').textContent = message;
+        }
+
+        function startAvatarTalking() {
+            const avatar = document.getElementById('avatar');
+            if (avatar) {
+                avatar.classList.add('talking');
+                avatar.style.transform = 'scale(1.05)';
+                updateAvatarStatus('Speaking...');
+            }
+        }
+
+        function stopAvatarTalking() {
+            const avatar = document.getElementById('avatar');
+            if (avatar) {
+                avatar.classList.remove('talking');
+                avatar.style.transform = 'scale(1)';
+                updateAvatarStatus('Ready to teach!');
+            }
+        }
+
+        function startAvatarListening() {
+            const avatar = document.getElementById('avatar');
+            avatar.classList.add('listening');
+            updateAvatarStatus('Listening...');
+        }
+
+        function stopAvatarListening() {
+            const avatar = document.getElementById('avatar');
+            avatar.classList.remove('listening');
+            updateAvatarStatus('Ready to help!');
+        }
+
+        function avatarBlink() {
+            const avatar = document.getElementById('avatar');
+            if (avatar) {
+                avatar.style.opacity = '0.7';
+                setTimeout(() => {
+                    avatar.style.opacity = '1';
+                }, 200);
+            }
+        }
+
+        // Random blinking for avatar
+        setInterval(() => {
+            if (Math.random() < 0.3) { // 30% chance every 3 seconds
+                avatarBlink();
+            }
+        }, 3000);
+
+        // Custom audio functionality
+        let customAudioEnabled = false;
+        let audioFiles = {}; // Store custom audio files
+        
+        // Load custom audio files if provided
+        function loadCustomAudio() {
+            const audioInput = document.getElementById('audioInput');
+            if (audioInput && audioInput.files.length > 0) {
+                customAudioEnabled = true;
+                audioFiles = {}; // Clear previous files
+                
+                // Process uploaded audio files for different responses
+                for (let file of audioInput.files) {
+                    const url = URL.createObjectURL(file);
+                    audioFiles[file.name] = url;
+                }
+                
+                updateAvatarStatus(`Loaded ${audioInput.files.length} audio files!`);
+                setTimeout(() => {
+                    updateAvatarStatus('Ready to teach!');
+                }, 2000);
+                
+                // Test the first audio file
+                const testMsg = "Custom audio loaded successfully! I'll use your voice clips for responses.";
+                addMessage(testMsg, 'ai');
+                speakText(testMsg);
+            } else {
+                customAudioEnabled = false;
+                audioFiles = {};
+                updateAvatarStatus('Using browser speech');
+            }
+        }
+        
+        // Enhanced text-to-speech with avatar sync and custom audio support
+        function speakText(text) {
+            // Try custom audio first if available
+            if (customAudioEnabled && playCustomAudio(text)) {
+                return;
+            }
+            
+            // Fallback to browser TTS
+            if ('speechSynthesis' in window) {
+                speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.85; // Slightly slower for better clarity
+                utterance.pitch = 1.2; // Higher pitch for character personality
+                utterance.volume = 0.9;
+
+                // Try to get a more natural voice (prefer female voices for character)
+                const voices = speechSynthesis.getVoices();
+                const preferredVoice = voices.find(voice => 
+                    voice.name.includes('Google') || 
+                    voice.name.includes('Microsoft') ||
+                    voice.name.includes('Samantha') ||
+                    voice.name.includes('Karen') ||
+                    (voice.lang.startsWith('en') && (voice.name.includes('Female') || voice.name.includes('Woman')))
+                );
+                
+                if (preferredVoice) {
+                    utterance.voice = preferredVoice;
+                }
+
+                // Avatar animations during speech
+                utterance.onstart = () => {
+                    startAvatarTalking();
+                };
+
+                utterance.onend = () => {
+                    stopAvatarTalking();
+                };
+
+                utterance.onerror = () => {
+                    stopAvatarTalking();
+                    updateAvatarStatus('Speech error');
+                };
+
+                speechSynthesis.speak(utterance);
+            } else {
+                updateAvatarStatus('Speech not supported');
+            }
+        }
+        
+        // Play custom audio if available
+        function playCustomAudio(text) {
+            // Simple matching for different types of responses
+            let audioFile = null;
+            
+            // Match based on content type
+            if (text.includes('Welcome') || text.includes('Hello')) {
+                audioFile = audioFiles['welcome.mp3'] || audioFiles['intro.mp3'];
+            } else if (text.includes('Excellent') || text.includes('Great')) {
+                audioFile = audioFiles['praise.mp3'] || audioFiles['good.mp3'];
+            } else if (text.includes('Chapter')) {
+                audioFile = audioFiles['chapter.mp3'] || audioFiles['lesson.mp3'];
+            } else if (text.includes('Quiz')) {
+                audioFile = audioFiles['quiz.mp3'] || audioFiles['question.mp3'];
+            }
+            
+            // Use first available audio file as fallback
+            if (!audioFile && Object.keys(audioFiles).length > 0) {
+                audioFile = Object.values(audioFiles)[0];
+            }
+            
+            if (audioFile) {
+                const audio = new Audio(audioFile);
+                audio.volume = 0.8;
+                
+                audio.onplay = () => {
+                    startAvatarTalking();
+                };
+                
+                audio.onended = () => {
+                    stopAvatarTalking();
+                };
+                
+                audio.onerror = () => {
+                    stopAvatarTalking();
+                    updateAvatarStatus('Audio error');
+                    return false;
+                };
+                
+                audio.play();
+                return true;
+            }
+            
+            return false;
+        }
+
+        // Speak last response
+        function speakLast() {
+            if (lastAiResponse) {
+                speakText(lastAiResponse);
+            } else {
+                showError('No AI response to speak yet.');
+            }
+        }
+
+        // Stop speaking
+        function stopSpeaking() {
+            if ('speechSynthesis' in window) {
+                speechSynthesis.cancel();
+                stopAvatarTalking();
+            }
+        }
+
+        // Quick command buttons
+        function quickCommand(command) {
+            document.getElementById('chatInput').value = command;
+            sendMessage();
+        }
+
+        // Save API token
+        function saveToken() {
+            const token = document.getElementById('apiToken').value.trim();
+            if (!token) {
+                showError('Please enter a valid token.');
+                return;
+            }
+            apiToken = token;
+            localStorage.setItem('hf_api_token', token);
+            
+            // Visual feedback
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = 'Saved!';
+            btn.style.backgroundColor = '#28a745';
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.backgroundColor = '#007bff';
+            }, 2000);
+        }
+
+        // Load saved token
+        function loadSavedToken() {
+            const saved = localStorage.getItem('hf_api_token');
+            if (saved) {
+                apiToken = saved;
+                document.getElementById('apiToken').value = saved;
+            }
+        }
+
+        // Show error
+        function showError(message) {
+            alert(message); // Simple error display
+        }
+
+        // Handle visibility changes
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && 'speechSynthesis' in window) {
+                speechSynthesis.cancel();
+            }
+        });
+    </script>
+</body>
+</html>
